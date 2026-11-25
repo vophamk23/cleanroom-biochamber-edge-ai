@@ -253,7 +253,7 @@ void coreiot_task(void *pvParameters)
     s_mqttClient.setServer(CORE_IOT_SERVER, port);
     s_mqttClient.setCallback(onMqttMessage);
     s_mqttClient.setKeepAlive(30);
-    s_mqttClient.setBufferSize(512);
+    s_mqttClient.setBufferSize(768);
 
     unsigned long lastReconnectAttempt = 0;
 

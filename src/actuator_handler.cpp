@@ -189,8 +189,8 @@ void autoControlPump()
 {
     if (!g_autoMode)
         return;
-    if (g_pumpManual)
-        return; // Bơm đang do lệnh manual, không can thiệp
+    if (g_pumpManual || g_scheduleTriggered || g_scheduleOffTime > 0)
+        return; // Bơm đang chạy thủ công hoặc đang trong chu kỳ lịch hẹn -> để Watchdog lịch quản lý
 
     if (!g_pumpState)
     {

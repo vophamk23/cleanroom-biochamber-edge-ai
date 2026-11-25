@@ -150,6 +150,33 @@ void loop()
         case 'S':
             printSensorData();
             break;
+        case 'U': // Lệnh tường minh từ Fog Gateway: Chuyển sang AUTO
+            g_autoMode = true;
+            g_pumpManual = false;
+            Serial.println("[CMD] Mode -> AUTO");
+            break;
+        case 'M': // Lệnh tường minh từ Fog Gateway: Chuyển sang MANUAL
+            g_autoMode = false;
+            Serial.println("[CMD] Mode -> MANUAL");
+            break;
+        case '1': // Lệnh tường minh từ Fog Gateway: Bật Bơm (tự chuyển MANUAL)
+            g_autoMode = false;
+            g_pumpManual = true;
+            pumpOn();
+            break;
+        case '0': // Lệnh tường minh từ Fog Gateway: Tắt Bơm
+            g_scheduleOffTime = 0;
+            g_scheduleTriggered = false;
+            g_pumpManual = false;
+            pumpOff();
+            break;
+        case '2': // Lệnh tường minh từ Fog Gateway: Bật Quạt (tự chuyển MANUAL)
+            g_autoMode = false;
+            fanOn();
+            break;
+        case '3': // Lệnh tường minh từ Fog Gateway: Tắt Quạt
+            fanOff();
+            break;
         case 'j': // Trả về gói JSON Telemetry cho Fog IoT Gateway qua Serial
         case 'J':
         {
@@ -157,10 +184,10 @@ void loop()
             SENSOR_LOCK();
             Serial.printf("{\"temperature\":%.1f,\"humidity\":%.1f,\"soilMoisture\":%.1f,\"lightLux\":%.0f,"
                           "\"pumpState\":%s,\"fanState\":%s,\"autoMode\":%s,\"aiStateStr\":\"%s\",\"anomalyScore\":%."
-                          "2f,\"isAnomaly\":%s,\"anomalyType\":\"%s\"}\n",
+                          "2f,\"isAnomaly\":%s,\"anomalyType\":\"%s\",\"onlineAccuracy\":%.1f}\n",
                           g_temperature, g_humidity, g_soilMoisture, g_lightLux, g_pumpState ? "true" : "false",
                           g_fanState ? "true" : "false", g_autoMode ? "true" : "false", g_aiStateStr, g_aiAnomalyScore,
-                          g_aiIsAnomaly ? "true" : "false", g_aiAnomalyType);
+                          g_aiIsAnomaly ? "true" : "false", g_aiAnomalyType, g_aiOnlineAccuracy);
             SENSOR_UNLOCK();
             break;
         }

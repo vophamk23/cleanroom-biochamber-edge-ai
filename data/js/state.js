@@ -42,10 +42,10 @@ window.State = {
 
   threshold: {
     soilDry: 30,
-    soilWet: 70,
-    pumpMax: 60,
-    pumpCool: 120,
-    tempHigh: 35,
+    soilWet: 65,
+    pumpMax: 120,
+    pumpCool: 30,
+    tempHigh: 32,
   },
 
   scheduleEnabled: false,

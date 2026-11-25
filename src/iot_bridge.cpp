@@ -101,41 +101,35 @@ void iotBridge_processRpcCommands()
         switch (pkt.command)
         {
         case RPC_PUMP_ON:
-            if (!g_autoMode)
-            {
-                g_pumpManual = true;
-                pumpOn();
-                Serial.println("[BRIDGE] RPC: Pump ON");
-            }
-            else
-            {
-                Serial.println("[BRIDGE] RPC: Pump ON ignored - AUTO mode");
-            }
+            g_autoMode = false;
+            g_pumpManual = true;
+            pumpOn();
+            Serial.println("[BRIDGE] RPC: Manual Override -> Pump ON");
             break;
 
         case RPC_PUMP_OFF:
+            g_scheduleOffTime = 0;
+            g_scheduleTriggered = false;
+            g_pumpManual = false;
             if (g_pumpState)
             {
-                g_pumpManual = false;
                 pumpOff();
-                Serial.println("[BRIDGE] RPC: Pump OFF");
             }
+            Serial.println("[BRIDGE] RPC: Pump OFF");
             break;
 
         case RPC_FAN_ON:
-            if (!g_autoMode)
-            {
-                fanOn();
-                Serial.println("[BRIDGE] RPC: Fan ON");
-            }
+            g_autoMode = false;
+            fanOn();
+            Serial.println("[BRIDGE] RPC: Manual Override -> Fan ON");
             break;
 
         case RPC_FAN_OFF:
             if (g_fanState)
             {
                 fanOff();
-                Serial.println("[BRIDGE] RPC: Fan OFF");
             }
+            Serial.println("[BRIDGE] RPC: Fan OFF");
             break;
 
         case RPC_MODE_AUTO:
