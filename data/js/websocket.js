@@ -32,7 +32,11 @@ function handleIncomingTelemetry(d, isSnapshot = false) {
   updateUI(d);
   syncThresholdFromESP32(d);
 
-  if (d.scheduleEnabled !== undefined) {
+  if (
+    d.scheduleEnabled !== undefined &&
+    (typeof _schedToggleLockUntil === "undefined" ||
+      Date.now() >= _schedToggleLockUntil)
+  ) {
     State.scheduleEnabled = Boolean(d.scheduleEnabled);
     const schedEl = document.getElementById("schedEnable");
     if (schedEl) schedEl.checked = State.scheduleEnabled;

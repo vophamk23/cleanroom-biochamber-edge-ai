@@ -6,6 +6,7 @@
 
 let _schedIdCounter = 1;
 let _schedulesLoadedOnce = false;
+let _schedToggleLockUntil = 0;
 const DAYS_LABEL = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 function updateScheduleSummary() {
@@ -71,6 +72,7 @@ function ensureSchedulesLoaded() {
 function toggleSchedule() {
   const enabled = document.getElementById("schedEnable")?.checked;
   State.scheduleEnabled = Boolean(enabled);
+  _schedToggleLockUntil = Date.now() + 2500;
   updateScheduleSummary();
   sendWS({ cmd: "setScheduleEnabled", value: State.scheduleEnabled });
   showToast("Lịch phun sương: " + (State.scheduleEnabled ? "BẬT" : "TẮT"));
@@ -209,7 +211,22 @@ function toggleSchedEnabled(id, val) {
 function saveSchedule() {
   const btn = document.getElementById("btnSaveSchedule");
   const payload = State.schedules.map(({ id, ...rest }) => rest);
-  sendWS({ cmd: "setSchedules", value: payload });
+  const hasEnabledItem = payload.some((s) => s.enabled && s.days.length > 0);
+
+  // Tự động kích hoạt công tắc tổng nếu người dùng tạo lịch đang bật và nhấn Lưu
+  if (hasEnabledItem && !State.scheduleEnabled) {
+    State.scheduleEnabled = true;
+    const schedEl = document.getElementById("schedEnable");
+    if (schedEl) schedEl.checked = true;
+    updateScheduleSummary();
+  }
+  _schedToggleLockUntil = Date.now() + 2500;
+
+  sendWS({
+    cmd: "setSchedules",
+    enabled: State.scheduleEnabled,
+    value: payload,
+  });
 
   if (btn) {
     btn.disabled = true;

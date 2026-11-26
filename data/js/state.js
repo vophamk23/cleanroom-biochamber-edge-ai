@@ -62,7 +62,7 @@ window.State = {
   _logIdCounter: 1,
 
   history: { labels: [], temp: [], humi: [], soil: [], light: [], pump: [] },
-  historyMax: 120,
+  historyMax: 1800,
 
   devices: [
     {

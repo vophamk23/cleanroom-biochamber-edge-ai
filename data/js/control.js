@@ -6,11 +6,12 @@
 "use strict";
 
 function ctrlDevice(device, action) {
-  if (State.data.autoMode) {
-    showToast("⚠ Chuyển sang chế độ THỦ CÔNG trước.", true);
-    return;
-  }
   const on = action === "on";
+  if (State.data.autoMode) {
+    State.data.autoMode = false;
+    updateModeButtons(false);
+  }
+  // Firmware tự động chuyển sang MANUAL nguyên tử ngay khi nhận setPump / setFan
   if (device === "pump") sendWS({ cmd: "setPump", value: on });
   if (device === "fan") sendWS({ cmd: "setFan", value: on });
   showToast(

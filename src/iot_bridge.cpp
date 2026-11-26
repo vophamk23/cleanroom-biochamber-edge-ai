@@ -108,6 +108,7 @@ void iotBridge_processRpcCommands()
             break;
 
         case RPC_PUMP_OFF:
+            g_autoMode = false;
             g_scheduleOffTime = 0;
             g_scheduleTriggered = false;
             g_pumpManual = false;
@@ -115,7 +116,7 @@ void iotBridge_processRpcCommands()
             {
                 pumpOff();
             }
-            Serial.println("[BRIDGE] RPC: Pump OFF");
+            Serial.println("[BRIDGE] RPC: Manual Override -> Pump OFF");
             break;
 
         case RPC_FAN_ON:
@@ -125,11 +126,12 @@ void iotBridge_processRpcCommands()
             break;
 
         case RPC_FAN_OFF:
+            g_autoMode = false;
             if (g_fanState)
             {
                 fanOff();
             }
-            Serial.println("[BRIDGE] RPC: Fan OFF");
+            Serial.println("[BRIDGE] RPC: Manual Override -> Fan OFF");
             break;
 
         case RPC_MODE_AUTO:

@@ -231,20 +231,37 @@ void readDHT()
     if (!readSuccess)
     {
 #if USE_DHT20
+        // DHT20 yêu cầu tối thiểu 1000ms giữa 2 lần đo; bỏ qua nhịp lẻ 500ms để không bị lỗi -7
+        static unsigned long s_lastDht20ReadMs = 0;
+        static uint8_t retryCount = 0;
+        unsigned long dhtNowMs = millis();
+        if (s_lastDht20ReadMs != 0 && (dhtNowMs - s_lastDht20ReadMs < 1050UL))
+        {
+            return;
+        }
+        s_lastDht20ReadMs = dhtNowMs;
+
         // Đọc cảm biến số DHT20 qua bus I2C nội bộ (Địa chỉ 0x38, SDA=11, SCL=12)
         int status = s_dht20.read();
+        if (status == DHT20_ERROR_LASTREAD)
+        {
+            return;
+        }
         temp = s_dht20.getTemperature();
         humi = s_dht20.getHumidity();
 
         // Kiểm tra tính toàn vẹn tín hiệu: mã lỗi, giá trị NaN hoặc cụm [0.0, 0.0] do treo bus I2C
         if (status != 0 || isnan(temp) || isnan(humi) || (temp == 0.0f && humi == 0.0f))
         {
-            g_dhtError = true;
-            Serial.printf("[SENSOR] DHT20 read FAILED (status=%d) -> Giữ nguyên giá trị an toàn trước đó\n", status);
+            if (++retryCount >= 2)
+            {
+                g_dhtError = true;
+            }
+            Serial.printf("[SENSOR] DHT20 read FAILED (status=%d, retry=%u) -> Giữ nguyên giá trị an toàn trước đó\n",
+                          status, retryCount);
 
-            // Tự phục hồi bus I2C (I2C Bus Recovery) nếu bị treo tín hiệu
-            static uint8_t retryCount = 0;
-            if (++retryCount >= 3)
+            // Tự phục hồi bus I2C (I2C Bus Recovery) nếu lỗi liên tiếp >= 3 lần
+            if (retryCount >= 3)
             {
                 Wire.begin(SDA_PIN, SCL_PIN);
                 s_dht20.begin();
@@ -252,6 +269,7 @@ void readDHT()
             }
             return;
         }
+        retryCount = 0;
 #else
         // Dự phòng cho cảm biến 1 dây DHT11 / DHT22
         temp = s_dht.readTemperature();

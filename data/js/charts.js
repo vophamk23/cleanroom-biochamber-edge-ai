@@ -92,6 +92,8 @@ function drawOfflineLineChart(canvas, s) {
     if (sr.dash) ctx.setLineDash(sr.dash);
     ctx.beginPath();
     let started = false;
+    let lastX = 0,
+      lastY = 0;
     sr.data.forEach((v, idx) => {
       if (v == null) return;
       const x =
@@ -100,6 +102,8 @@ function drawOfflineLineChart(canvas, s) {
           : padL + (idx / (s.labels.length - 1)) * pw;
       const clamped = Math.max(0, Math.min(100, Number(v)));
       const y = padT + ph - (clamped / 100) * ph;
+      lastX = x;
+      lastY = y;
       if (!started) {
         ctx.moveTo(x, y);
         started = true;
@@ -108,6 +112,12 @@ function drawOfflineLineChart(canvas, s) {
       }
     });
     ctx.stroke();
+    if (started && s.labels.length === 1) {
+      ctx.fillStyle = sr.color;
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   });
 
@@ -359,8 +369,8 @@ function setChartRange(range, btn) {
       "chart-tab-btn px-5 py-2 text-sm font-bold rounded-full bg-primary text-white";
   }
 
-  const limits = { "30m": 60, day: 120, week: 120, month: 120 };
-  _currentRangeLimit = limits[range] || 120;
+  const limits = { "30m": 180, day: 600, week: 1200, month: 1800 };
+  _currentRangeLimit = limits[range] || 180;
   refreshChartsUI();
 }
 

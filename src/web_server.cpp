@@ -47,7 +47,7 @@ void saveSchedulesToFS()
     memcpy(tmp, g_schedules, sizeof(ScheduleEntry_t) * count);
     SENSOR_UNLOCK();
 
-    DynamicJsonDocument doc(1024);
+    DynamicJsonDocument doc(2048);
     doc["enabled"] = enabled;
     JsonArray arr = doc.createNestedArray("schedules");
 
@@ -80,7 +80,7 @@ void loadSchedulesFromFS()
         return;
     }
 
-    DynamicJsonDocument doc(1024);
+    DynamicJsonDocument doc(2048);
     if (deserializeJson(doc, f))
     {
         f.close();
@@ -198,7 +198,7 @@ void loadThresholdFromFS()
 // ============================================================================
 static void handleBrowserMessage(const String &json)
 {
-    DynamicJsonDocument doc(1024);
+    DynamicJsonDocument doc(2048);
     if (deserializeJson(doc, json))
         return;
 
@@ -275,13 +275,29 @@ static void handleBrowserMessage(const String &json)
                 s["enabled"].as<bool>()};
         }
 
+        bool hasActiveItem = false;
+        for (uint8_t i = 0; i < newCount; i++)
+        {
+            if (tmp[i].enabled)
+                hasActiveItem = true;
+        }
+
         SENSOR_LOCK();
         g_scheduleCount = newCount;
         memcpy(g_schedules, tmp, sizeof(ScheduleEntry_t) * newCount);
+        if (doc.containsKey("enabled"))
+        {
+            g_scheduleEnabled = doc["enabled"].as<bool>();
+        }
+        else if (hasActiveItem && !g_scheduleEnabled)
+        {
+            g_scheduleEnabled = true;
+        }
         SENSOR_UNLOCK();
 
         saveSchedulesToFS();
-        Serial.printf("[SCHED] Saved %d schedules\n", newCount);
+        Serial.printf("[SCHED] Saved %d schedules (enabled=%s)\n",
+                      newCount, g_scheduleEnabled ? "ON" : "OFF");
     }
     // ---- setThreshold ----
     else if (strcmp(cmd, "setThreshold") == 0)
@@ -454,7 +470,7 @@ static void startWebServer()
         memcpy(tmp, g_schedules, sizeof(ScheduleEntry_t) * count);
         SENSOR_UNLOCK();
 
-        DynamicJsonDocument doc(1024);
+        DynamicJsonDocument doc(2048);
         doc["enabled"] = enabled;
         JsonArray arr  = doc.createNestedArray("schedules");
 

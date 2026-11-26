@@ -68,18 +68,21 @@ void setup()
 
     // ===== 4. WIFI & NETWORK (Core 0) =====
     initWiFi();
+    // Hiển thị nhanh địa chỉ IP lên LCD 1602 ngay sau khi khởi tạo WiFi để dễ truy cập Web
+    setLCDPage(2);
+    updateLCDPage();
 
     // Tạo task WiFi monitor trên Core 0
-    xTaskCreatePinnedToCore(wifi_task, "wifi", 4096, nullptr, 3, nullptr, 0);
+    xTaskCreatePinnedToCore(wifi_task, "wifi", 4096, nullptr, 2, nullptr, 0);
 
     // ===== 5. FREERTOS TASKS (Core 0) =====
     xTaskCreatePinnedToCore(
         // FreeRTOS CoreIOT Task (MQTT Telemetry, RuleChain, RPC)
-        coreiot_task, "coreiot", 8192, nullptr, 2, nullptr, 0);
+        coreiot_task, "coreiot", 8192, nullptr, 1, nullptr, 0);
 
     xTaskCreatePinnedToCore(
-        // FreeRTOS Web Server Task (LittleFS SPA, ElegantOTA, Event Log CSV)
-        webserver_task, "webserver", 8192, nullptr, 1, nullptr, 0);
+        // FreeRTOS Web Server Task (ưu tiên cao hơn MQTT để Web cục bộ luôn phản hồi tức thì)
+        webserver_task, "webserver", 8192, nullptr, 2, nullptr, 0);
 
     // ===== 6. COOPERATIVE SCHEDULER (Core 1) =====
     SCH_Init();
@@ -164,7 +167,8 @@ void loop()
             g_pumpManual = true;
             pumpOn();
             break;
-        case '0': // Lệnh tường minh từ Fog Gateway: Tắt Bơm
+        case '0': // Lệnh tường minh từ Fog Gateway: Tắt Bơm (chuyển MANUAL để giữ trạng thái tắt)
+            g_autoMode = false;
             g_scheduleOffTime = 0;
             g_scheduleTriggered = false;
             g_pumpManual = false;
@@ -174,7 +178,8 @@ void loop()
             g_autoMode = false;
             fanOn();
             break;
-        case '3': // Lệnh tường minh từ Fog Gateway: Tắt Quạt
+        case '3': // Lệnh tường minh từ Fog Gateway: Tắt Quạt (chuyển MANUAL để giữ trạng thái tắt)
+            g_autoMode = false;
             fanOff();
             break;
         case 'j': // Trả về gói JSON Telemetry cho Fog IoT Gateway qua Serial

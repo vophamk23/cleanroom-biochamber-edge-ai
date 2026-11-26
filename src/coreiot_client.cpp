@@ -250,9 +250,11 @@ void coreiot_task(void *pvParameters)
     int port = atoi(CORE_IOT_PORT);
     if (port <= 0) port = 1883;
 
+    s_wifiClient.setTimeout(2); // Giới hạn TCP connect tối đa 2s để không làm khựng WebServer trên Core 0
     s_mqttClient.setServer(CORE_IOT_SERVER, port);
     s_mqttClient.setCallback(onMqttMessage);
     s_mqttClient.setKeepAlive(30);
+    s_mqttClient.setSocketTimeout(2);
     s_mqttClient.setBufferSize(768);
 
     unsigned long lastReconnectAttempt = 0;
@@ -267,8 +269,8 @@ void coreiot_task(void *pvParameters)
 
         unsigned long now = millis();
 
-        // Tự động kết nối lại nếu rớt mạng
-        if (!s_mqttClient.connected() && (now - lastReconnectAttempt >= 5000))
+        // Tự động kết nối lại nếu rớt mạng (giãn cách 12s để không chiếm băng thông Core 0 khi mất Internet)
+        if (!s_mqttClient.connected() && (now - lastReconnectAttempt >= 12000))
         {
             lastReconnectAttempt = now;
             mqttReconnect();
