@@ -341,18 +341,32 @@ function updateWifiBars(rssi) {
 function updateModeButtons(isAuto) {
   const autoBtn = document.getElementById("modeAutoBtn");
   const manBtn = document.getElementById("modeManBtn");
-  if (!autoBtn || !manBtn) return;
-  if (isAuto) {
-    autoBtn.className =
-      "px-8 py-2.5 rounded-full text-sm font-bold bg-primary text-white shadow-lg shadow-primary/20";
-    manBtn.className =
-      "px-8 py-2.5 rounded-full text-sm font-bold text-on-surface-variant hover:text-primary transition-all";
-  } else {
-    autoBtn.className =
-      "px-8 py-2.5 rounded-full text-sm font-bold text-on-surface-variant hover:text-primary transition-all";
-    manBtn.className =
-      "px-8 py-2.5 rounded-full text-sm font-bold bg-primary text-white shadow-lg shadow-primary/20";
+  if (autoBtn && manBtn) {
+    if (isAuto) {
+      autoBtn.className =
+        "px-8 py-2.5 rounded-full text-sm font-bold bg-primary text-white shadow-lg shadow-primary/20";
+      manBtn.className =
+        "px-8 py-2.5 rounded-full text-sm font-bold text-on-surface-variant hover:text-primary transition-all";
+    } else {
+      autoBtn.className =
+        "px-8 py-2.5 rounded-full text-sm font-bold text-on-surface-variant hover:text-primary transition-all";
+      manBtn.className =
+        "px-8 py-2.5 rounded-full text-sm font-bold bg-primary text-white shadow-lg shadow-primary/20";
+    }
   }
+
+  // Khóa trực quan các nút BẬT/TẮT Bơm & Quạt khi đang ở chế độ TỰ ĐỘNG (AUTO)
+  ["pump-btn-on", "pump-btn-off", "fan-btn-on", "fan-btn-off"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.setAttribute("aria-disabled", isAuto ? "true" : "false");
+    btn.style.opacity = isAuto ? "0.42" : "1";
+    btn.style.cursor = isAuto ? "not-allowed" : "pointer";
+    btn.title = isAuto
+      ? "Đang khóa ở chế độ TỰ ĐỘNG — chuyển sang THỦ CÔNG để bấm"
+      : "";
+  });
+
   const banner = document.getElementById("modeBanner");
   const bannerText = document.getElementById("modeBannerText");
   if (banner && bannerText) {
@@ -360,12 +374,12 @@ function updateModeButtons(isAuto) {
       banner.className =
         "mb-8 px-5 py-3 bg-primary/5 border border-primary/20 rounded-2xl";
       bannerText.textContent =
-        "Chế độ TỰ ĐỘNG: Hệ thống tự điều khiển dựa trên cảm biến và Edge TinyML.";
+        "🔒 Chế độ TỰ ĐỘNG: Các nút Bơm & Quạt đã khóa. Chuyển sang THỦ CÔNG nếu muốn bật/tắt bằng tay.";
     } else {
       banner.className =
         "mb-8 px-5 py-3 bg-[#7c3aed]/5 border border-[#7c3aed]/20 rounded-2xl";
       bannerText.textContent =
-        "⚠ Chế độ THỦ CÔNG: Bạn có toàn quyền bật/tắt thiết bị. Vòng lặp tự động tạm dừng.";
+        "⚠ Chế độ THỦ CÔNG: Đã mở khóa các nút Bơm & Quạt để điều khiển trực tiếp.";
     }
   }
 }

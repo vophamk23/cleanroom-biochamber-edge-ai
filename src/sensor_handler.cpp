@@ -330,11 +330,24 @@ void readLightSensor()
 // ==================== MAP ADC -> % ĐỘ ẨM GIÁ THỂ ====================
 static float mapSoilADC(int adcValue)
 {
-    int clamped = constrain(adcValue, SOIL_ADC_WET, SOIL_ADC_DRY);
-    float moisture = ((float)(SOIL_ADC_DRY - clamped) /
-                      (float)(SOIL_ADC_DRY - SOIL_ADC_WET)) *
-                     100.0f;
-    return constrain(moisture, 0.0f, 100.0f);
+    if (SOIL_ADC_WET > SOIL_ADC_DRY)
+    {
+        // Chuẩn cảm biến độ ẩm đất OhStem Yolo Kit (thuận chiều: khô = 0, càng ướt ADC càng tăng)
+        int clamped = constrain(adcValue, SOIL_ADC_DRY, SOIL_ADC_WET);
+        float moisture = ((float)(clamped - SOIL_ADC_DRY) /
+                          (float)(SOIL_ADC_WET - SOIL_ADC_DRY)) *
+                         100.0f;
+        return constrain(moisture, 0.0f, 100.0f);
+    }
+    else
+    {
+        // Dự phòng cho cảm biến điện dung ngược chiều (khô = ADC cao, ướt = ADC thấp)
+        int clamped = constrain(adcValue, SOIL_ADC_WET, SOIL_ADC_DRY);
+        float moisture = ((float)(SOIL_ADC_DRY - clamped) /
+                          (float)(SOIL_ADC_DRY - SOIL_ADC_WET)) *
+                         100.0f;
+        return constrain(moisture, 0.0f, 100.0f);
+    }
 }
 
 // ==================== ĐỌC ĐỘ ẨM GIÁ THỂ (ADC + BỘ LỌC EMA) ====================

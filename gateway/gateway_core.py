@@ -206,16 +206,16 @@ class LocalIoTGatewayCore:
         char_cmd = None
         http_payload = None
 
+        if target in ("pump", "fan") and self.telemetry.get("autoMode", True):
+            self.log("[LOCKED] Đang ở chế độ AUTO — từ chối lệnh bật/tắt thủ công (hãy chuyển sang MANUAL trước)")
+            return False
+
         if target == "pump":
             self.telemetry["pumpState"] = bool(state)
-            if state:
-                self.telemetry["autoMode"] = False
             char_cmd = "1" if state else "0"
             http_payload = {"cmd": "setPump", "value": bool(state)}
         elif target == "fan":
             self.telemetry["fanState"] = bool(state)
-            if state:
-                self.telemetry["autoMode"] = False
             char_cmd = "2" if state else "3"
             http_payload = {"cmd": "setFan", "value": bool(state)}
         elif target == "mode":

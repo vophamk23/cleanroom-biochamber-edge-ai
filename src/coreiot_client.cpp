@@ -85,17 +85,31 @@ static void onMqttMessage(char *topic, byte *payload, unsigned int length)
     if (!method)
         return;
 
-    // 1. Điều khiển Bơm phun sương tạo ẩm
+    // 1. Điều khiển Bơm phun sương tạo ẩm (chỉ cho phép khi ở MANUAL)
     if (strcmp(method, "setPump") == 0)
     {
+        if (g_autoMode)
+        {
+            sendRpcResponse(requestId, method, false, "reason", "AUTO_LOCKED");
+            iotBridge_sendTelemetry();
+            Serial.println("[CoreIoT] Ignored setPump - system is locked in AUTO mode");
+            return;
+        }
         bool state = doc["params"].as<bool>();
         RpcPacket_t pkt = {state ? RPC_PUMP_ON : RPC_PUMP_OFF};
         xQueueSend(xRpcCommandQueue, &pkt, 0);
         sendRpcResponse(requestId, method, true, "pump", state ? "ON" : "OFF");
     }
-    // 2. Điều khiển Quạt đối lưu phòng sạch
+    // 2. Điều khiển Quạt đối lưu phòng sạch (chỉ cho phép khi ở MANUAL)
     else if (strcmp(method, "setFan") == 0)
     {
+        if (g_autoMode)
+        {
+            sendRpcResponse(requestId, method, false, "reason", "AUTO_LOCKED");
+            iotBridge_sendTelemetry();
+            Serial.println("[CoreIoT] Ignored setFan - system is locked in AUTO mode");
+            return;
+        }
         bool state = doc["params"].as<bool>();
         RpcPacket_t pkt = {state ? RPC_FAN_ON : RPC_FAN_OFF};
         xQueueSend(xRpcCommandQueue, &pkt, 0);

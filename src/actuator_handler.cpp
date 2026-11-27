@@ -14,9 +14,13 @@ static Adafruit_NeoPixel s_neoPixel(NEO_COUNT, NEO_PIN, NEO_GRB + NEO_KHZ800);
 // ============================================================================
 void initActuators()
 {
-    // ---- Relay bơm phun sương ----
+    // ---- Relay bơm phun sương (xuất đồng thời cả D3 & D4 trên khe Grove D3-D4) ----
     pinMode(RELAY_PUMP_PIN, OUTPUT);
     digitalWrite(RELAY_PUMP_PIN, RELAY_OFF);
+#ifdef RELAY_PUMP_PIN_ALT
+    pinMode(RELAY_PUMP_PIN_ALT, OUTPUT);
+    digitalWrite(RELAY_PUMP_PIN_ALT, RELAY_OFF);
+#endif
     // ---- Fan Yolo: chỉ S1 ----
     pinMode(FAN_S1_PIN, OUTPUT);
     digitalWrite(FAN_S1_PIN, LOW); // Dừng khi khởi động
@@ -55,6 +59,9 @@ void pumpOn()
     }
 
     digitalWrite(RELAY_PUMP_PIN, RELAY_ON);
+#ifdef RELAY_PUMP_PIN_ALT
+    digitalWrite(RELAY_PUMP_PIN_ALT, RELAY_ON);
+#endif
     g_pumpState = true;
     g_pumpStartTime = millis();
     g_pumpCount++;
@@ -83,6 +90,9 @@ void pumpOff()
     g_pumpManual = false;
     g_scheduleTriggered = false;
     digitalWrite(RELAY_PUMP_PIN, RELAY_OFF);
+#ifdef RELAY_PUMP_PIN_ALT
+    digitalWrite(RELAY_PUMP_PIN_ALT, RELAY_OFF);
+#endif
     g_pumpState = false;
     Serial.printf("[PUMP] OFF - ran %lus, total=%lus, cooldown=%s\n",
                   duration / 1000, g_totalPumpTime / 1000,

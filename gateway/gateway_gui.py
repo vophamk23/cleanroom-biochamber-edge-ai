@@ -895,12 +895,18 @@ class GatewayGUI:
     # CÁC THAO TÁC ĐIỀU KHIỂN THIẾT BỊ (ACTUATOR COMMANDS)
     # =========================================================================
     def toggle_pump(self):
+        if self.gateway.telemetry.get("autoMode", True):
+            self.gateway.log("[LOCKED] ⚠ Đang ở chế độ AUTO — hãy bấm 'CHUYỂN THỦ CÔNG' trước khi bật/tắt Bơm!")
+            return
         new_state = not self.gateway.telemetry.get("pumpState", False)
         self.gateway.log(f"[ACTUATOR] Lệnh đóng/ngắt Bơm phun sương -> {'BẬT (ON)' if new_state else 'TẮT (OFF)'}")
         self.gateway.set_actuator("pump", new_state)
         self.update_display()
 
     def toggle_fan(self):
+        if self.gateway.telemetry.get("autoMode", True):
+            self.gateway.log("[LOCKED] ⚠ Đang ở chế độ AUTO — hãy bấm 'CHUYỂN THỦ CÔNG' trước khi bật/tắt Quạt!")
+            return
         new_state = not self.gateway.telemetry.get("fanState", False)
         self.gateway.log(f"[ACTUATOR] Lệnh đóng/ngắt Quạt đối lưu phòng sạch -> {'BẬT (ON)' if new_state else 'TẮT (OFF)'}")
         self.gateway.set_actuator("fan", new_state)

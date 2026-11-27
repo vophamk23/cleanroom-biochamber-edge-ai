@@ -162,25 +162,37 @@ void loop()
             g_autoMode = false;
             Serial.println("[CMD] Mode -> MANUAL");
             break;
-        case '1': // Lệnh tường minh từ Fog Gateway: Bật Bơm (tự chuyển MANUAL)
-            g_autoMode = false;
-            g_pumpManual = true;
-            pumpOn();
+        case '1': // Lệnh tường minh từ Fog Gateway: Bật Bơm (chỉ nhận khi ở MANUAL)
+            if (!g_autoMode)
+            {
+                g_pumpManual = true;
+                pumpOn();
+            }
+            else
+                Serial.println("[CMD] Pump locked in AUTO mode");
             break;
-        case '0': // Lệnh tường minh từ Fog Gateway: Tắt Bơm (chuyển MANUAL để giữ trạng thái tắt)
-            g_autoMode = false;
-            g_scheduleOffTime = 0;
-            g_scheduleTriggered = false;
-            g_pumpManual = false;
-            pumpOff();
+        case '0': // Lệnh tường minh từ Fog Gateway: Tắt Bơm (chỉ nhận khi ở MANUAL)
+            if (!g_autoMode)
+            {
+                g_scheduleOffTime = 0;
+                g_scheduleTriggered = false;
+                g_pumpManual = false;
+                pumpOff();
+            }
+            else
+                Serial.println("[CMD] Pump locked in AUTO mode");
             break;
-        case '2': // Lệnh tường minh từ Fog Gateway: Bật Quạt (tự chuyển MANUAL)
-            g_autoMode = false;
-            fanOn();
+        case '2': // Lệnh tường minh từ Fog Gateway: Bật Quạt (chỉ nhận khi ở MANUAL)
+            if (!g_autoMode)
+                fanOn();
+            else
+                Serial.println("[CMD] Fan locked in AUTO mode");
             break;
-        case '3': // Lệnh tường minh từ Fog Gateway: Tắt Quạt (chuyển MANUAL để giữ trạng thái tắt)
-            g_autoMode = false;
-            fanOff();
+        case '3': // Lệnh tường minh từ Fog Gateway: Tắt Quạt (chỉ nhận khi ở MANUAL)
+            if (!g_autoMode)
+                fanOff();
+            else
+                Serial.println("[CMD] Fan locked in AUTO mode");
             break;
         case 'j': // Trả về gói JSON Telemetry cho Fog IoT Gateway qua Serial
         case 'J':
