@@ -42,6 +42,7 @@ void setup()
     delay(200);
     Serial.println("\n==============================================");
     Serial.println(" Cleanroom Bio-Chamber Edge AI — Yolo:UNO S3  ");
+    Serial.printf (" Firmware: %s\n", FW_VERSION);
     Serial.println("==============================================");
 
     // ===== 1. LittleFS + Config =====

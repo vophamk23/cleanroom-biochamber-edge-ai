@@ -200,7 +200,8 @@ void Task_PumpWatchdog(void)
 void Task_SendTelemetry(void)
 {
     iotBridge_sendTelemetry();
-    Serial.printf("[TELE] Queued: T=%.1f H=%.0f Sub=%.0f AI=%s (%.1f%%)\n",
+    Serial.printf("[TELE] Queued: Src=%s T=%.1f H=%.0f Sub=%.0f AI=%s (%.1f%%)\n",
+                  g_rs485Active ? "RS485" : "DHT20",
                   g_temperature, g_humidity, g_soilMoisture, g_aiStateStr, g_aiConfidence);
 }
 
@@ -271,6 +272,7 @@ void Task_Heartbeat(void)
     DateTime now = getRTCTime();
 
     Serial.println("========== BIO-CHAMBER & AI STATUS ==========");
+    Serial.printf("  Firmware: %s\n", FW_VERSION);
     Serial.printf("  Time: %02d/%02d/%04d %02d:%02d:%02d\n",
                   now.day(), now.month(), now.year(),
                   now.hour(), now.minute(), now.second());
@@ -278,8 +280,10 @@ void Task_Heartbeat(void)
                   WiFi.status() == WL_CONNECTED ? "OK" : "LOST",
                   WiFi.localIP().toString().c_str());
     Serial.println("--------------------------------------------");
-    Serial.printf("  Temp:%.1fC%s  Humi:%.0f%%\n",
-                  g_temperature, g_dhtError ? "[ERR]" : "",
+    Serial.printf("  Temp:%.1fC [%s]%s  Humi:%.0f%%\n",
+                  g_temperature,
+                  g_rs485Active ? "RS485" : "DHT20",
+                  g_dhtError ? "[ERR]" : "",
                   g_humidity);
     Serial.printf("  Sub:%.0f%%   Light:%.0flux\n",
                   g_soilMoisture, g_lightLux);

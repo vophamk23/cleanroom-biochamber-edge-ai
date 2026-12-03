@@ -209,8 +209,11 @@ void readDHT()
         s_lastRs485ProbeMs = nowMs;
         if (readModbusTempHumiFast(temp, humi, 80))
         {
-            if (s_rs485FailStreak >= 2)
-                Serial.println("[SENSOR] Modbus RS485 reconnected -> Ưu tiên kênh RS485");
+            if (!g_rs485Active)
+            {
+                Serial.printf("[SENSOR] Modbus RS485 ONLINE (SlaveID=%d): T=%.1fC, H=%.1f%% -> Uu tien kenh RS485\n",
+                              RS485_SLAVE_ID, temp, humi);
+            }
             s_rs485FailStreak = 0;
             readSuccess = true;
         }
@@ -220,6 +223,7 @@ void readDHT()
                 s_rs485FailStreak++;
             if (s_rs485FailStreak == 2)
                 Serial.println("[SENSOR] Modbus RS485 offline -> Chuyển sang DHT20 (dò lại RS485 mỗi 15s)");
+            g_rs485Active = false;
         }
     }
 #endif
@@ -303,6 +307,7 @@ void readDHT()
     g_temperature = temp;
     g_humidity = humi;
     g_dhtError = false;
+    g_rs485Active = readSuccess;
     SENSOR_UNLOCK();
 }
 

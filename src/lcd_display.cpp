@@ -99,11 +99,12 @@ void displayPage_TempHumidity()
     // Row 0
     if (g_dhtError)
     {
-        lcdPrint16(0, 0, "DHT20 ERR! ---C ");
+        lcdPrint16(0, 0, "SENSOR ERR! --- ");
     }
     else
     {
-        snprintf(buf, sizeof(buf), "T: %.1fC  H: %.0f%%", g_temperature, g_humidity);
+        snprintf(buf, sizeof(buf), "%.1fC %.0f%% %s",
+                 g_temperature, g_humidity, g_rs485Active ? "RS485" : "DHT20");
         lcdPrint16(0, 0, buf);
     }
 

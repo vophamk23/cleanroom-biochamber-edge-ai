@@ -202,10 +202,11 @@ function updateUI(d) {
   }
 
   /* ── Sensor status labels ── */
+  const srcPrefix = d.sensorSource ? d.sensorSource + " · " : "";
   if (d.temperature != null) {
     setText(
       "stat-temp-status",
-      d.dhtError ? "LỖI CẢM BIẾN" : d.alertTemp ? "CẢNH BÁO" : "BÌNH THƯỜNG",
+      srcPrefix + (d.dhtError ? "LỖI CẢM BIẾN" : d.alertTemp ? "CẢNH BÁO" : "BÌNH THƯỜNG"),
     );
     const el = document.getElementById("stat-temp-status");
     if (el)
@@ -213,7 +214,7 @@ function updateUI(d) {
         d.dhtError || d.alertTemp ? "text-error font-black" : "text-primary";
   }
   if (d.humidity != null) {
-    setText("stat-humi-status", d.alertHumidity ? "BẤT THƯỜNG" : "ỔN ĐỊNH");
+    setText("stat-humi-status", srcPrefix + (d.alertHumidity ? "BẤT THƯỜNG" : "ỔN ĐỊNH"));
     const el = document.getElementById("stat-humi-status");
     if (el)
       el.className = d.alertHumidity
@@ -244,6 +245,9 @@ function updateUI(d) {
   }
   if (d.freeHeap != null) {
     setText("stat-heap", fmtBytes(d.freeHeap));
+  }
+  if (d.fwVersion != null) {
+    setText("fw-version-pill", d.fwVersion);
   }
 
   /* ── Alert chips (giữ đồng bộ kích thước 4 chip đầu Dashboard) ── */

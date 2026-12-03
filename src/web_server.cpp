@@ -370,6 +370,7 @@ static void populateStatusJson(JsonDocument &doc)
     doc["pumpCount"]        = (int)g_pumpCount;
     doc["totalPumpTimeSec"] = (long)(g_totalPumpTime / 1000UL);
     doc["dhtError"]         = g_dhtError;
+    doc["sensorSource"]     = g_rs485Active ? "RS485" : "DHT20";
     doc["lcdPage"]          = g_lcdPage;
     doc["scheduleEnabled"]  = g_scheduleEnabled;
 
@@ -398,6 +399,7 @@ static void populateStatusJson(JsonDocument &doc)
     doc["wifiRssi"]  = WiFi.RSSI();
     doc["freeHeap"]  = ESP.getFreeHeap();
     doc["uptimeSec"] = (unsigned long)(millis() / 1000UL);
+    doc["fwVersion"] = FW_VERSION;
 
     char ledHex[8];
     snprintf(ledHex, sizeof(ledHex), "#%02X%02X%02X", ledR, ledG, ledB);

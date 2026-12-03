@@ -9,6 +9,7 @@
  */
 
 #include "coreiot_client.h"
+#include "config.h"
 #include "iot_bridge.h"
 #include "global_vars.h"
 #include "actuator_handler.h"
@@ -189,7 +190,7 @@ static bool mqttReconnect()
 
         // Gửi thông tin thiết bị (Device Attributes)
         StaticJsonDocument<192> attr;
-        attr["firmware"]   = "YoloUNO-AI-v2.0";
+        attr["firmware"]   = FW_VERSION;
         attr["board"]      = "ESP32-S3 (Yolo:UNO)";
         attr["ip"]         = WiFi.localIP().toString();
         attr["mac"]        = WiFi.macAddress();
@@ -223,6 +224,7 @@ static void publishTelemetry(const TelemetryPacket_t &pkt)
     tele["fan"]           = pkt.fanState;
     tele["autoMode"]      = pkt.autoMode;
     tele["dhtError"]      = pkt.dhtError;
+    tele["sensorSource"]  = g_rs485Active ? "RS485" : "DHT20";
     tele["pumpCount"]     = pkt.pumpCount;
     tele["totalPumpSec"]  = pkt.totalPumpTimeSec;
 

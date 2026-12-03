@@ -55,6 +55,7 @@ extern float g_soilMoisture;
 extern float g_lightLux;
 extern bool g_dhtError;
 extern bool g_lightError;
+extern bool g_rs485Active;
 
 // ============================================================================
 // BIẾN TRÍ TUỆ NHÂN TẠO TINYML (EDGE AI)
@@ -64,11 +65,15 @@ extern float g_aiConfidence;         // Độ tin cậy mô hình (%)
 extern uint32_t g_aiInferenceTimeUs; // Thời gian suy luận on-chip (µs)
 extern char g_aiStateStr[32];        // Chuỗi trạng thái ("COMFORTABLE", ...)
 extern char g_aiForecastStr[64];     // Chuỗi dự báo thời tiết 30 phút tới
-extern bool g_aiAutoControl;         // Cho phép AI tự động ra quyết định kích hoạt quạt/bơm
-extern float g_aiAnomalyScore;       // Điểm dị thường cảm biến (0.00 - 1.00)
-extern bool g_aiIsAnomaly;           // Cờ báo dị thường (predictedAnomaly)
-extern char g_aiAnomalyType[32];     // Chuỗi loại dị thường ("NORMAL", "FLAME_TAMPER", ...)
-extern float g_aiOnlineAccuracy;     // Tỷ lệ dự đoán đúng tích lũy (%)
+extern bool g_aiAutoControl;         // Cho phép AI tự động ra quyết định kích hoạt quạt/bơm
+
+extern float g_aiAnomalyScore; // Điểm dị thường cảm biến (0.00 - 1.00)
+
+extern bool g_aiIsAnomaly; // Cờ báo dị thường (predictedAnomaly)
+
+extern char g_aiAnomalyType[32]; // Chuỗi loại dị thường ("NORMAL", "FLAME_TAMPER", ...)
+
+extern float g_aiOnlineAccuracy; // Tỷ lệ dự đoán đúng tích lũy (%)
 
 // ============================================================================
 // TRẠNG THÁI THIẾT BỊ

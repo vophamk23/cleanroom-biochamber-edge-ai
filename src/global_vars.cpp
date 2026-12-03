@@ -20,6 +20,7 @@ float g_soilMoisture = 50.0f;
 float g_lightLux = 800.0f;
 bool g_dhtError = false;
 bool g_lightError = false;
+bool g_rs485Active = false;
 
 // ==================== BIẾN TRÍ TUỆ NHÂN TẠO TINYML (EDGE AI) ====================
 uint8_t g_aiState = 0;              // 0: COMFORTABLE
